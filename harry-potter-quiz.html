@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Harry Potter</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #0a0a2e;
+    color: #d4af37;
+    font-family: 'Cinzel', 'Playfair Display', 'Georgia', serif;
+    overflow-x: hidden;
+  }
+
+  /* floating stars */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(circle at 10% 20%, rgba(212,175,55,.08) 0%, transparent 50%),
+      radial-gradient(circle at 90% 80%, rgba(212,175,55,.08) 0%, transparent 50%),
+      radial-gradient(1px 1px at 20% 50%, gold, transparent),
+      radial-gradient(1px 1px at 40% 70%, gold, transparent),
+      radial-gradient(1px 1px at 60% 30%, gold, transparent),
+      radial-gradient(1px 1px at 80% 10%, gold, transparent),
+      radial-gradient(1px 1px at 15% 90%, gold, transparent),
+      radial-gradient(1.5px 1.5px at 70% 60%, gold, transparent),
+      radial-gradient(1px 1px at 50% 50%, gold, transparent),
+      radial-gradient(1px 1px at 30% 15%, gold, transparent);
+    animation: twinkle 6s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes twinkle { from { opacity: .4; } to { opacity: 1; } }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  /* ---- header ---- */
+  h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2.6rem;
+    color: #d4af37;
+    text-shadow: 0 0 20px rgba(212,175,55,.5), 0 0 60px rgba(212,175,55,.15);
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+    color: #c0a050;
+    margin-bottom: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .lightning {
+    font-size: 2.4rem;
+    animation: float 3s ease-in-out infinite;
+    margin-bottom: 30px;
+  }
+
+  /* ---- score bar ---- */
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(212,175,55,.06);
+    border: 1px solid rgba(212,175,55,.15);
+    border-radius: 12px;
+    padding: 12px 24px;
+    margin-bottom: 30px;
+    font-size: .95rem;
+    color: #c0a050;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,.08);
+    border-radius: 3px;
+    margin: 0 20px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #d4af37, #f5e596);
+    border-radius: 3px;
+    transition: width .5s ease;
+  }
+
+  /* ---- question card ---- */
+  .card {
+    background: linear-gradient(145deg, rgba(20,20,70,.85), rgba(10,10,46,.95));
+    border: 1px solid rgba(212,175,55,.2);
+    border-radius: 20px;
+    padding: 40px 32px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.45), inset 0 1px 0 rgba(212,175,55,.08);
+    backdrop-filter: blur(6px);
+  }
+
+  .question-number {
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: #8a7a3a;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: 1.3rem;
+    line-height: 1.7;
+    color: #ede6c9;
+    margin-bottom: 30px;
+  }
+
+  /* ---- options ---- */
+  .options { display: flex; flex-direction: column; gap: 12px; }
+
+  .option {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(212,175,55,.18);
+    border-radius: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: #c8b888;
+    transition: all .3s ease;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(212,175,55,.08), transparent);
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+
+  .option:hover {
+    border-color: rgba(212,175,55,.5);
+    color: #d4af37;
+    transform: translateX(4px);
+  }
+
+  .option:hover::before { opacity: 1; }
+
+  .option.correct {
+    border-color: #6fcf6f;
+    background: rgba(111,207,111,.12);
+    color: #6fcf6f;
+    animation: pulse .5s;
+  }
+
+  .option.wrong {
+    border-color: #e74c3c;
+    background: rgba(231,76,60,.12);
+    color: #e74c3c;
+    animation: shake .4s;
+  }
+
+  .option.disabled { pointer-events: none; }
+
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  @keyframes shake  { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  /* ---- next btn ---- */
+  .next-btn {
+    margin-top: 24px;
+    padding: 14px 40px;
+    border: 1px solid rgba(212,175,55,.4);
+    border-radius: 30px;
+    background: rgba(212,175,55,.1);
+    color: #d4af37;
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all .3s ease;
+    display: none;
+  }
+
+  .next-btn:hover {
+    background: rgba(212,175,55,.22);
+    box-shadow: 0 0 20px rgba(212,175,55,.15);
+  }
+
+  /* ---- result ---- */
+  .result { display: none; }
+
+  .result h2 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+
+  .result .score-big {
+    font-size: 4rem;
+    color: #f5e596;
+    text-shadow: 0 0 30px rgba(212,175,55,.4);
+    margin: 20px 0;
+  }
+
+  .result p {
+    font-size: 1.1rem;
+    color: #c0a050;
+    line-height: 1.7;
+    margin-bottom: 30px;
+  }
+
+  .restart-btn {
+    padding: 14px 40px;
+    border: 2px solid #d4af37;
+    border-radius: 30px;
+    background: transparent;
+    color: #d4af37;
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all .3s ease;
+  }
+
+  .restart-btn:hover {
+    background: rgba(212,175,55,.15);
+    box-shadow: 0 0 30px rgba(212,175,55,.2);
+  }
+
+  /* house colors for results */
+  .gryffindor { color: #740001; }
+  .slytherin { color: #1a7e3b; }
+  .ravenclaw { color: #222f5b; }
+  .hufflepuff { color: #d4a017; }
+
+  .house-result {
+    font-size: 1.5rem;
+    padding: 10px;
+    border-radius: 12px;
+    margin: 10px 0 20px;
+  }
+
+  /* ---- start screen ---- */
+  .start-screen {}
+
+  .start-btn {
+    padding: 18px 60px;
+    border: 2px solid #d4af37;
+    border-radius: 30px;
+    background: rgba(212,175,55,.08);
+    color: #d4af37;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.25rem;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all .3s ease;
+    margin-top: 20px;
+  }
+
+  .start-btn:hover {
+    background: rgba(212,175,55,.2);
+    box-shadow: 0 0 40px rgba(212,175,55,.2);
+    transform: scale(1.05);
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Harry Potter</h1>
+  <div class="subtitle">Quiz do Mundo Bruxo</div>
+  <div class="lightning">⚡</div>
+
+  <!-- start screen -->
+  <div id="startScreen" class="start-screen">
+    <div class="card">
+      <p style="font-size:1.15rem; line-height:1.8; color:#c8b888; margin-bottom:10px;">
+        15 perguntas para testar seus conhecimentos sobre o Mundo Bruxo!
+      </p>
+      <p style="font-size:.95rem; color:#8a7a3a; margin-bottom:10px;">
+        Casas &middot; Feiti&ccedil;os &middot; Personagens &middot; Criaturas &middot; Horcruxes
+      </p>
+      <button class="start-btn" onclick="startQuiz()">Come&ccedil;ar Quiz</button>
+    </div>
+  </div>
+
+  <!-- quiz screen -->
+  <div id="quizScreen" class="hidden">
+    <div class="score-bar">
+      <span id="scoreDisplay">0 pts</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <span id="questionCounter">1 / 15</span>
+    </div>
+
+    <div class="card">
+      <div class="question-number" id="questionLabel">Pergunta 1</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="options"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Pr&oacute;xima</button>
+    </div>
+  </div>
+
+  <!-- result screen -->
+  <div id="resultScreen" class="result">
+    <div class="card">
+      <h2>Quiz Encerrado!</h2>
+      <div class="score-big" id="finalScore"></div>
+      <div id="houseResult" class="house-result"></div>
+      <p id="resultMsg"></p>
+      <button class="restart-btn" onclick="restartQuiz()">Tentar Novamente</button>
+    </div>
+  </div>
+</div>
+
+<!-- wand sparkle audio for fun -->
+<script>
+const questions = [
+  {
+    q: "Qual é o nome da coruja de Harry Potter?",
+    opts: ["Hedwig", "Errol", "Peregrine", "Scabbers"],
+    answer: 0
+  },
+  {
+    q: "Em qual casa de Hogwarts Harry foi selecionado?",
+    opts: ["Slytherin", "Ravenclaw", "Hufflepuff", "Griffindor"],
+    answer: 3
+  },
+  {
+    q: "Qual feitiço é usado para desarmar um oponente?",
+    opts: ["Avada Kedavra", "Expelliarmus", "Lumos", "Imperio"],
+    answer: 1
+  },
+  {
+    q: "Quem é o dono da Penseira?",
+    opts: ["Minerva McGonagall", "Alastor Moody", "Alvo Dumbledore", "Severo Snape"],
+    answer: 2
+  },
+  {
+    q: "Quantas Horcruxes Voldemort criou (sem contar com Harry)?",
+    opts: ["5", "6", "7", "8"],
+    answer: 1
+  },
+  {
+    q: "Qual o Patrono de Hermione Granger?",
+    opts: ["Lobo", "Lontra", "Cervo", "Gato"],
+    answer: 1
+  },
+  {
+    q: "Quem é o padrinho de Harry?",
+    opts: ["Remo Lupin", "Sirius Black", "Alvo Dumbledore", "Arthur Weasley"],
+    answer: 1
+  },
+  {
+    q: "Qual criatura protege a entrada da Sala Comunal da Corvinal?",
+    opts: ["Um dragão de pedra", "Batidas na porta", "Um enigma", "Uma palavra-passe"],
+    answer: 2
+  },
+  {
+    q: "Qual é a posição de Harry no time de Quadribol?",
+    opts: ["Batedor", "Goleiro", "Artilheiro", "Apanhador"],
+    answer: 3
+  },
+  {
+    q: "Qual planta é essencial para a Poção Polissuco?",
+    opts: ["Aconito", "Lago Longo (Fluxweed)", "Sanguinárica", "Mandarina"],
+    answer: 1
+  },
+  {
+    q: "Quem matou Alvo Dumbledore?",
+    opts: ["Draco Malfoy", "Bellatrix Lestrange", "Severo Snape", "Lord Voldemort"],
+    answer: 2
+  },
+  {
+    q: "O que é um Dementador?",
+    opts: [
+      "Um guardião que suga a felicidade",
+      "Um tipo de varinha mágica",
+      "Uma criatura que transforma pessoas em pedra",
+      "Um feitiço de proteção"
+    ],
+    answer: 0
+  },
+  {
+    q: "Qual é o nome do elfo doméstico que Harry libertou?",
+    opts: ["Kreacher", "Winky", "Dobby", "Hokey"],
+    answer: 2
+  },
+  {
+    q: "Qual objeto é a Horcrux de Lino (Helga) Hufflepuff?",
+    opts: ["Um diadema", "Um anel", "Uma taça", "Um medalhão"],
+    answer: 2
+  },
+  {
+    q: "Complete: 'Não é bom nem mal, Harry. As pessoas são julgadas por suas ______.' — Dumbledore",
+    opts: ["Palavras", "Ações", "Escolhas", "Intenções"],
+    answer: 2
+  }
+];
+
+let current = 0;
+let score = 0;
+let locked = false;
+
+function startQuiz() {
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  showQuestion();
+}
+
+function showQuestion() {
+  locked = false;
+  const q = questions[current];
+  document.getElementById('questionLabel').textContent = `Pergunta ${current + 1}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('questionCounter').textContent = `${current + 1} / ${questions.length}`;
+  document.getElementById('progressFill').style.width = `${((current) / questions.length) * 100}%`;
+
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i, btn);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(index, btn) {
+  if (locked) return;
+  locked = true;
+
+  const q = questions[current];
+  const allBtns = document.querySelectorAll('.option');
+  allBtns.forEach(b => b.classList.add('disabled'));
+
+  if (index === q.answer) {
+    btn.classList.add('correct');
+    score += 10;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.answer].classList.add('correct');
+  }
+
+  document.getElementById('scoreDisplay').textContent = `${score} pts`;
+
+  const nextBtn = document.getElementById('nextBtn');
+  if (current < questions.length - 1) {
+    nextBtn.textContent = 'Pr&oacute;xima';
+  } else {
+    nextBtn.textContent = 'Ver Resultado';
+  }
+  nextBtn.style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizScreen').classList.add('hidden');
+  const screen = document.getElementById('resultScreen');
+  screen.style.display = 'block';
+
+  const total = questions.length * 10;
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('finalScore').textContent = `${score} / ${total} (${pct}%)`;
+
+  let house, msg;
+  if (pct >= 90) {
+    house = "Griffindor"; msg = "Coragem e sabedoria dignas de Godric Griffindor! Voc&ecirc; conhece o Mundo Bruxo como poucos.";
+  } else if (pct >= 70) {
+    house = "Corvinal"; msg = "Inteligente e perspicaz — a Corvinal seria a sua casa. Sabedoria impressionante!";
+  } else if (pct >= 40) {
+    house = "Lufa-Lufa"; msg = "Boa tentativa! Um pouco mais de estudo e voc&ecirc; chega ao n&iacute;vel de uma verdadeira lealdade ao conhecimento.";
+  } else {
+    house = "Trouxa"; msg = "Parece que voc&ecirc; ainda precisa revisitar os livros... ou quem sabe a Biblioteca de Hogwarts?";
+  }
+
+  const houseDiv = document.getElementById('houseResult');
+  houseDiv.innerHTML = `Sua casa: <strong>${house}</strong>`;
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  document.getElementById('scoreDisplay').textContent = '0 pts';
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('quizScreen').classList.remove('hidden');
+  showQuestion();
+}
+</script>
+
+</body>
+</html>
